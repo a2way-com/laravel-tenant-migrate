@@ -1,8 +1,8 @@
-composer.lock
-composer.phar
-.DS_Store
-/.env
-/laravel/.env
-/nbproject/
-.php_cs.cache
+/composer.lock
 /vendor/
+/.phpunit.cache/
+/.php-cs-fixer.cache
+/.env
+.idea/
+.vscode/
+.DS_Store

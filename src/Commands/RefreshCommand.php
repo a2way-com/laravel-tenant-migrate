@@ -2,39 +2,22 @@
 
 namespace A2Way\LaravelTenantMigrate\Commands;
 
-use A2Way\LaravelTenantMigrate\Helpers\DbHelper;
-use Illuminate\Console\Command;
-
-class RefreshCommand extends Command
+class RefreshCommand extends TenantCommand
 {
-    protected $signature = '
-        migrate:tenant:refresh
+    protected $signature = 'migrate:tenant:refresh
         {connection : Connection name.}
-        {database : Database name.}
-    ';
+        {database : Database name.}';
 
-    protected $description = '"migrate:refresh" tenant database.';
+    protected $description = 'Reset and re-run the migrations on a tenant database.';
 
-    private $dbHelper;
-
-    public function __construct(DbHelper $dbHelper)
+    public function handle(): int
     {
-        parent::__construct();
+        $database = $this->argument('database');
 
-        $this->dbHelper = $dbHelper;
-    }
+        $this->useTenantDatabase();
 
-    public function handle()
-    {
-        $connectionName = $this->argument('connection');
-        $databaseName = $this->argument('database');
+        $this->info('Refreshing tenant database "' . $database . '"...');
 
-        $this
-            ->dbHelper
-            ->changeConnectionDbAndSetAsDefault($connectionName, $databaseName)
-        ;
-
-        $this->info('Refreshing database "' . $databaseName . '"...');
-        $this->call('migrate:refresh');
+        return $this->call('migrate:refresh');
     }
 }

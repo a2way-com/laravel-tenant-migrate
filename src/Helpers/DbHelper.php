@@ -2,42 +2,27 @@
 
 namespace A2Way\LaravelTenantMigrate\Helpers;
 
-use Illuminate\Config\Repository as Config;
+use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Database\DatabaseManager;
 
 class DbHelper
 {
-    private $db;
-    private $config;
-
     public function __construct(
-        DatabaseManager $db,
-        Config $config
+        private readonly DatabaseManager $db,
+        private readonly Config $config,
     ) {
-        $this->db = $db;
-        $this->config = $config;
     }
 
-    public function changeConnectionDbAndSetAsDefault(string $connectionName, string $dbName)
+    /**
+     * Point a connection at another database and make it the default one.
+     */
+    public function changeConnectionDbAndSetAsDefault(string $connectionName, string $databaseName): void
     {
-        $this
-            ->db
-            ->purge($connectionName)
-        ;
+        $this->db->purge($connectionName);
 
-        $this
-            ->config
-            ->set('database.connections.' . $connectionName . '.database', $dbName)
-        ;
+        $this->config->set('database.connections.' . $connectionName . '.database', $databaseName);
 
-        $connection = $this
-            ->db
-            ->reconnect($connectionName)
-        ;
-
-        $this
-            ->db
-            ->setDefaultConnection($connectionName)
-        ;
+        $this->db->reconnect($connectionName);
+        $this->db->setDefaultConnection($connectionName);
     }
 }

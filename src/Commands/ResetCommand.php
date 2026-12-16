@@ -2,39 +2,22 @@
 
 namespace A2Way\LaravelTenantMigrate\Commands;
 
-use A2Way\LaravelTenantMigrate\Helpers\DbHelper;
-use Illuminate\Console\Command;
-
-class ResetCommand extends Command
+class ResetCommand extends TenantCommand
 {
-    protected $signature = '
-        migrate:tenant:reset
+    protected $signature = 'migrate:tenant:reset
         {connection : Connection name.}
-        {database : Database name.}
-    ';
+        {database : Database name.}';
 
-    protected $description = '"migrate:reset" tenant database.';
+    protected $description = 'Roll back all migrations on a tenant database.';
 
-    private $dbHelper;
-
-    public function __construct(DbHelper $dbHelper)
+    public function handle(): int
     {
-        parent::__construct();
+        $database = $this->argument('database');
 
-        $this->dbHelper = $dbHelper;
-    }
+        $this->useTenantDatabase();
 
-    public function handle()
-    {
-        $connectionName = $this->argument('connection');
-        $databaseName = $this->argument('database');
+        $this->info('Resetting tenant database "' . $database . '"...');
 
-        $this
-            ->dbHelper
-            ->changeConnectionDbAndSetAsDefault($connectionName, $databaseName)
-        ;
-
-        $this->info('Resetting database "' . $databaseName . '"...');
-        $this->call('migrate:reset');
+        return $this->call('migrate:reset');
     }
 }

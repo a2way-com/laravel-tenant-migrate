@@ -1,8 +1,8 @@
 {
     "name": "a2way/laravel-tenant-migrate",
-    "description": "A2Way Laravel Tenant Migrate",
+    "description": "Migrate tenant databases that live on separate Laravel database connections.",
     "type": "library",
-    "keywords": ["a2way", "laravel"],
+    "keywords": ["a2way", "laravel", "multi-tenancy", "migrations", "tenant"],
     "authors": [
         {
             "name": "Supun Budhajeewa",
@@ -18,22 +18,40 @@
         "issues": "https://github.com/a2way-com/laravel-tenant-migrate/issues"
     },
     "require": {
-        "laravel/framework": "^5.8 || ^6.0"
+        "php": "^8.2",
+        "illuminate/console": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/database": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.0",
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0"
     },
     "autoload": {
         "psr-4": {
             "A2Way\\LaravelTenantMigrate\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "A2Way\\LaravelTenantMigrate\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
     "minimum-stability": "stable",
+    "prefer-stable": true,
+    "scripts": {
+        "test": "@php vendor/bin/phpunit",
+        "fix-style": "@php vendor/bin/php-cs-fixer fix"
+    },
     "extra": {
         "laravel": {
             "providers": [
                 "A2Way\\LaravelTenantMigrate\\A2WayLaravelTenantMigrateServiceProvider"
             ]
         }
-    },
-    "require-dev": {
-        "friendsofphp/php-cs-fixer": "^2.14"
     }
 }

@@ -2,43 +2,24 @@
 
 namespace A2Way\LaravelTenantMigrate\Commands;
 
-use A2Way\LaravelTenantMigrate\Helpers\DbHelper;
-use Illuminate\Console\Command;
-
-class SeedCommand extends Command
+class SeedCommand extends TenantCommand
 {
-    protected $signature = '
-        db:tenant:seed
+    protected $signature = 'db:tenant:seed
         {connection : Connection name.}
         {database : Database name.}
-        {--class : Seeder class name.}
-    ';
+        {--class= : Seeder class name.}';
 
-    protected $description = '"db:seed" tenant database.';
+    protected $description = 'Seed a tenant database.';
 
-    private $dbHelper;
-
-    public function __construct(DbHelper $dbHelper)
+    public function handle(): int
     {
-        parent::__construct();
-
-        $this->dbHelper = $dbHelper;
-    }
-
-    public function handle()
-    {
-        $connectionName = $this->argument('connection');
-        $databaseName = $this->argument('database');
+        $database = $this->argument('database');
         $className = $this->option('class');
 
-        $this
-            ->dbHelper
-            ->changeConnectionDbAndSetAsDefault($connectionName, $databaseName)
-        ;
+        $this->useTenantDatabase();
 
-        $this->info('Seeding database "' . $databaseName . '"...');
-        $this->call('db:seed', [
-            '--class' => $className,
-        ]);
+        $this->info('Seeding tenant database "' . $database . '"...');
+
+        return $this->call('db:seed', array_filter(['--class' => $className]));
     }
 }
