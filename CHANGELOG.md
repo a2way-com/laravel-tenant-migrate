@@ -2,6 +2,10 @@
 
 ## [Unreleased](https://github.com/a2way-com/laravel-tenant-migrate/compare/v2.0.0...dev)
 
+### Fixed
+
+- `migrate:tenant` accepts Laravel's repeatable `--path` option.
+
 ## [v2.0.0](https://github.com/a2way-com/laravel-tenant-migrate/compare/v1.11.0...v2.0.0) - 2026-12-16
 
 ### Added

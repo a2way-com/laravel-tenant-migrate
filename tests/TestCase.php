@@ -85,6 +85,23 @@ abstract class TestCase extends TestbenchTestCase
             ->fetchAll(PDO::FETCH_COLUMN);
     }
 
+    /**
+     * Write a migration that creates the given table into a directory.
+     */
+    protected function writeMigration(string $directory, string $table): void
+    {
+        $path = $this->workDirectory . '/' . $directory;
+
+        if (! is_dir($path)) {
+            mkdir($path, 0777, true);
+        }
+
+        file_put_contents(
+            $path . '/2026_01_02_000000_create_' . $table . '_table.php',
+            $this->tableMigration($table),
+        );
+    }
+
     private function widgetsMigration(): string
     {
         return <<<'PHP'
@@ -110,5 +127,31 @@ abstract class TestCase extends TestbenchTestCase
             }
         };
         PHP;
+    }
+
+    private function tableMigration(string $table): string
+    {
+        return str_replace('__TABLE__', $table, <<<'PHP'
+        <?php
+
+        use Illuminate\Database\Migrations\Migration;
+        use Illuminate\Database\Schema\Blueprint;
+        use Illuminate\Support\Facades\Schema;
+
+        return new class extends Migration
+        {
+            public function up(): void
+            {
+                Schema::create('__TABLE__', function (Blueprint $table): void {
+                    $table->id();
+                });
+            }
+
+            public function down(): void
+            {
+                Schema::dropIfExists('__TABLE__');
+            }
+        };
+        PHP);
     }
 }

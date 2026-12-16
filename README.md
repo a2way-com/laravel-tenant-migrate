@@ -27,7 +27,7 @@ On Laravel 11+, that goes in `bootstrap/providers.php`; on older versions, in th
 
 | Command | Description |
 | --- | --- |
-| `migrate:tenant [connection] [database]` | Run the migrations on a tenant database. |
+| `migrate:tenant [connection] [database] [--path=*]` | Run the migrations on a tenant database. |
 | `migrate:tenant:all [connection] [database-prefix]` | Run the migrations on every database whose name starts with the prefix. |
 | `migrate:tenant:install [connection] [database]` | Create the `migrations` table on a tenant database. |
 | `migrate:tenant:refresh [connection] [database]` | Reset and re-run the migrations. |

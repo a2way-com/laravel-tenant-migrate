@@ -6,7 +6,8 @@ class MigrateCommand extends TenantCommand
 {
     protected $signature = 'migrate:tenant
         {connection : Connection name.}
-        {database : Database name.}';
+        {database : Database name.}
+        {--path=* : The path(s) to the migrations files to be executed}';
 
     protected $description = 'Run the migrations on a tenant database.';
 
@@ -18,6 +19,12 @@ class MigrateCommand extends TenantCommand
 
         $this->info('Migrating tenant database "' . $database . '"...');
 
-        return $this->call('migrate');
+        $options = [];
+
+        if ($this->option('path')) {
+            $options['--path'] = $this->option('path');
+        }
+
+        return $this->call('migrate', $options);
     }
 }
