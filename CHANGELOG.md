@@ -1,88 +1,25 @@
 # Changelog
 
-## [Unreleased](https://github.com/a2way-com/laravel-tenant-migrate/compare/master...dev)
+## [Unreleased](https://github.com/a2way-com/laravel-tenant-migrate/compare/v2.0.0...dev)
 
-## [v1.9.1](https://github.com/a2way-com/laravel-tenant-migrate/compare/v1.9.0...v1.9.1) - 2019-03-16
+## [v2.0.0](https://github.com/a2way-com/laravel-tenant-migrate/compare/v1.11.0...v2.0.0) - 2026-12-16
 
-### Fixed
+### Added
 
-- `friendsofphp/php-cs-fixer` was required in production mode.
-
-## [v1.9.0](https://github.com/a2way-com/laravel-tenant-migrate/compare/v1.8.0...v1.9.0) - 2019-03-16
+- PHPUnit test suite (Orchestra Testbench) covering every command.
+- GitHub Actions workflow running the tests on PHP 8.2 to 8.5 and checking code style.
+- Tenant database discovery for PostgreSQL and SQLite in `migrate:tenant:all`.
+- `migrate:tenant:all` reports a warning when no database matches the prefix.
 
 ### Changed
 
-- Clean up code.
-
-## [v1.8.0](https://github.com/a2way-com/laravel-tenant-migrate/compare/v1.7.0...v1.8.0) - 2019-03-16
-
-### Added
-
-- ISC License.
-
-## [v1.7.0](https://github.com/a2way-com/laravel-tenant-migrate/compare/v1.6.0...v1.7.0) - 2019-03-16
-
-### Added
-
-- Laravel 5.5 support.
-
-## [v1.6.0](https://github.com/a2way-com/laravel-tenant-migrate/compare/v1.5.0...v1.6.0) - 2019-03-15
-
-### Added
-
-- `CHANGELOG.md`.
-
-## [v1.5.0](https://github.com/a2way-com/laravel-tenant-migrate/compare/1.4.0...v1.5.0) - 2019-03-14
-
-### Added
-
-- `CONTRIBUTING.md`.
-
-## [1.4.0](https://github.com/a2way-com/laravel-tenant-migrate/compare/1.3.0...1.4.0) - 2017-04-10
-
-### Added
-
-- Allow specifying seeder class names.
-
-## [1.3.0](https://github.com/a2way-com/laravel-tenant-migrate/compare/1.2.2...1.3.0) - 2017-04-10
-
-### Added
-
-- Migrating all tenant DBs at once.
-
-## [1.2.2](https://github.com/a2way-com/laravel-tenant-migrate/compare/1.2.1...1.2.2) - 2015-05-09
+- Requires PHP 8.2 or newer and Laravel 11, 12 or 13.
+- Modernized the code for current Laravel APIs, including command return codes.
+- Replaced the Laravel 6 development skeleton and its Docker setup with a test-based development environment.
+- Rewrote `README.md` for the current installation and usage.
+- Moved the PHP-CS-Fixer configuration to `.php-cs-fixer.dist.php`.
 
 ### Fixed
 
-- Incompatibilities with Laravel 5.
-
-## [1.2.1](https://github.com/a2way-com/laravel-tenant-migrate/compare/1.2.0...1.2.1) - 2015-04-23
-
-### Added
-
-- Laravel 5 support.
-
-## [1.2.0](https://github.com/a2way-com/laravel-tenant-migrate/compare/v1.1.1...1.2.0) - 2014-12-31
-
-### Changed
-
-- Add usage instructions to `README.md`.
-
-## [v1.1.1](https://github.com/a2way-com/laravel-tenant-migrate/compare/v1.1.0...v1.1.1) - 2014-12-11
-
-### Added
-
-- Contribution guideline.
-- Readme.
-
-## [v1.1.0](https://github.com/a2way-com/laravel-tenant-migrate/compare/v1.0.0...v1.1.0) - 2014-11-22
-
-### Added
-
-- Seed tenant DBs.
-
-## [v1.0.0](https://github.com/a2way-com/laravel-tenant-migrate/releases/tag/v1.0.0) - 2014-11-08
-
-### Added
-
-- Migrate tenant DBs.
+- `db:tenant:seed --class` accepted no value, so a seeder class could not be passed.
+- `migrate:tenant:install` no longer fails when the migration table already exists.

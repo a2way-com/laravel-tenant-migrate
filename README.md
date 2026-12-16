@@ -1,50 +1,103 @@
 # A2Way Laravel Tenant Migrate
 
-A2Way Laravel Tenant Migrate is a Laravel package that can be used to migrate different databases without editing database configuration files.
+A2Way Laravel Tenant Migrate is a Laravel package that runs migrations, rollbacks, refreshes and seeds against tenant databases that live on separate connections, without editing database configuration files.
 
-This is specially useful for SaaS (Software as a Service) web applications that stores data of each tenant in different databases. Migrating databases like that can be very hard because you might have to change your database configuration for each tenant database. As you can imagine, this is not a very scalable solution.
+This is especially useful for SaaS applications that keep each tenant's data in its own database. Migrating databases like that by hand is painful, because the database configuration has to be switched for every tenant. This package does the switching for you.
 
-A2Way Laravel Tenant Migrate can help you overcome this problem.
+## Requirements
+
+- PHP 8.2 or newer
+- Laravel 11, 12 or 13
+
+## Installing
+
+```
+composer require a2way/laravel-tenant-migrate
+```
+
+Laravel 11 and newer discover the service provider automatically. If your application has package discovery disabled, or you are on an older setup, add the provider manually:
+
+```php
+A2Way\LaravelTenantMigrate\A2WayLaravelTenantMigrateServiceProvider::class,
+```
+
+On Laravel 11+, that goes in `bootstrap/providers.php`; on older versions, in the `providers` array of `config/app.php`.
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `migrate:tenant [connection] [database]` | Run the migrations on a tenant database. |
+| `migrate:tenant:all [connection] [database-prefix]` | Run the migrations on every database whose name starts with the prefix. |
+| `migrate:tenant:install [connection] [database]` | Create the `migrations` table on a tenant database. |
+| `migrate:tenant:refresh [connection] [database]` | Reset and re-run the migrations. |
+| `migrate:tenant:reset [connection] [database]` | Roll back all migrations. |
+| `migrate:tenant:rollback [connection] [database]` | Roll back the last migration batch. |
+| `db:tenant:seed [connection] [database] [--class=]` | Seed a tenant database. |
+
+Each command except `migrate:tenant:all` performs the task of its cousin command (the one with the similar name) but on the tenant database, reached through the given connection.
+
+`migrate:tenant:all` discovers tenant databases by prefix:
+
+- MySQL/MariaDB: databases from `SHOW DATABASES`.
+- PostgreSQL: databases from `pg_database`.
+- SQLite: sibling database files whose names start with the prefix.
+
+## Usage
+
+Define one connection whose credentials can reach every tenant database, for example in `config/database.php`:
+
+```php
+'tenant' => [
+    'driver' => 'mysql',
+    'host' => env('TENANT_DB_HOST', '127.0.0.1'),
+    'port' => env('TENANT_DB_PORT', '3306'),
+    'database' => env('TENANT_DB_DATABASE', 'tenant_base'),
+    'username' => env('TENANT_DB_USERNAME', 'root'),
+    'password' => env('TENANT_DB_PASSWORD', ''),
+    'charset' => 'utf8mb4',
+    'collation' => 'utf8mb4_unicode_ci',
+    'prefix' => '',
+],
+```
+
+Only the database name is changed at runtime; host, credentials and the rest of the connection configuration are reused.
+
+Then migrate a single tenant:
+
+```
+php artisan migrate:tenant tenant tnt_acme
+```
+
+Or every tenant database whose name starts with `tnt_`:
+
+```
+php artisan migrate:tenant:all tenant tnt_
+```
+
+The target database must already exist. For SQLite, that means the database file must exist too.
+
+## Development
+
+The test suite runs against SQLite tenant databases, so no database server is needed.
+
+```
+composer install
+composer test
+```
+
+Code style is checked with PHP-CS-Fixer:
+
+```
+composer fix-style
+```
+
+With Docker:
+
+```
+docker compose up --build
+```
 
 ## Financial Support
 
 Consider financially supporting this project at [https://www.patreon.com/budhajeewa](https://www.patreon.com/budhajeewa).
-
-## Commands Available
-
-Installing A2Way Laravel Tenant Migrate on your Laravel project will add following commands to your artisan tool.
-
- - `migrate:tenant [connection-name] [database-name]`
- - `migrate:tenant:all [connection-name] [database-prefix]`
- - `migrate:tenant:install [connection-name] [database-name]`
- - `migrate:tenant:refresh [connection-name] [database-name]`
- - `migrate:tenant:reset [connection-name] [database-name]`
- - `migrate:tenant:rollback [connection-name] [database-name]`
-
-Each of above commands (Except `migrate:tenant:all`.) will perform the task of their cousin commands that has the similar name but for “tenant”. For an example, `migrate:tenant:refresh myConnection myDatabase` will run `migrate:refresh` on `myDatabase`, accessing it through connection details given in `myConnection`.
-
-`migrate:tenant:all` will help you to migrate multiple tenant databases at once by specifying their prefix. For an example, if you have tenant databases named *tnt_a*, *tnt_b*, and *tnt_c*, executing `migrate:tenant:all myConnection tnt_` will migrate all three databases.
-
-## Installing
-
-1. Issue the following command:
-
-```
-composer require a2way/laravel-tenant-migrate ^1.0
-```
-
-2. Then add the following line to your Laravel app’s `app/config/app.php` file's `providers` sub-array.
-
-```
-A2way\LaravelTenantMigrate\LaravelTenantMigrateServiceProvider::class,
-```
-
-3. Check the installation by issuing `php artisan` command. If you are able to see the above commands in your list of commands, installation was successful.
-
-## Development Setup
-
-1. Have _Docker_ and _Docker Compose_.
-2. Clone this repo.
-3. Copy `tmp.env` file into `.env` and fill in values.
-4. Copy `laravel/tmp.env` file into `.env` and fill in values (App Key and DB settings.).
-5. Run `docker-compose up`.
